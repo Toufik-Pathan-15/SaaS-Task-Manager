@@ -1,10 +1,12 @@
+
 from flask import Flask, render_template, request, redirect, url_for
 import sqlite3
 import os
 
 app = Flask(__name__)
 
-DATABASE = "tasks.db"
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+DATABASE = os.path.join(BASE_DIR, "tasks.db")
 
 
 def get_db_connection():
@@ -28,12 +30,18 @@ def initialize_database():
     connection.close()
 
 
+# IMPORTANT: Initialize database when Gunicorn imports this module.
+initialize_database()
+
+
 @app.route("/")
 def home():
     connection = get_db_connection()
+
     tasks = connection.execute(
         "SELECT * FROM tasks ORDER BY id DESC"
     ).fetchall()
+
     connection.close()
 
     return render_template("index.html", tasks=tasks)
@@ -45,10 +53,12 @@ def add_task():
 
     if title:
         connection = get_db_connection()
+
         connection.execute(
             "INSERT INTO tasks (title) VALUES (?)",
             (title,)
         )
+
         connection.commit()
         connection.close()
 
@@ -93,6 +103,5 @@ def delete_task(task_id):
 
 
 if __name__ == "__main__":
-    initialize_database()
     port = int(os.environ.get("PORT", 5000))
     app.run(host="0.0.0.0", port=port)
