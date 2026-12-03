@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cloud Task Manager</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #eef2f7;
+            margin: 0;
+            padding: 40px 15px;
+        }
+
+        .container {
+            max-width: 650px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            text-align: center;
+            color: #243b64;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #777;
+        }
+
+        form {
+            display: flex;
+            gap: 10px;
+            margin: 25px 0;
+        }
+
+        input {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+
+        button {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 12px 18px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .task {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            padding: 14px;
+            margin: 10px 0;
+            background: #f5f7fb;
+            border-radius: 7px;
+        }
+
+        .completed {
+            text-decoration: line-through;
+            color: gray;
+        }
+
+        .actions a {
+            text-decoration: none;
+            margin-left: 10px;
+            font-size: 14px;
+        }
+
+        .done {
+            color: green;
+        }
+
+        .delete {
+            color: red;
+        }
+
+        .empty {
+            text-align: center;
+            color: gray;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Cloud Task Manager</h1>
+
+    <p class="subtitle">
+        SaaS Application Hosted on Render
+    </p>
+
+    <form action="/add" method="POST">
+        <input
+            type="text"
+            name="title"
+            placeholder="Enter a new task..."
+            required
+        >
+        <button type="submit">Add Task</button>
+    </form>
+
+    <h3>My Tasks</h3>
+
+    {% if tasks %}
+
+        {% for task in tasks %}
+
+        <div class="task">
+
+            <span class="{% if task.completed %}completed{% endif %}">
+                {{ task.title }}
+            </span>
+
+            <div class="actions">
+
+                <a class="done"
+                   href="{{ url_for('complete_task', task_id=task.id) }}">
+                    {% if task.completed %}
+                        Undo
+                    {% else %}
+                        Complete
+                    {% endif %}
+                </a>
+
+                <a class="delete"
+                   href="{{ url_for('delete_task', task_id=task.id) }}">
+                    Delete
+                </a>
+
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+    {% else %}
+
+        <p class="empty">No tasks available. Add your first task!</p>
+
+    {% endif %}
+
+</div>
+
+</body>
+</html>
